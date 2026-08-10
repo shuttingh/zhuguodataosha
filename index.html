@@ -137,13 +137,13 @@
     else if(Math.hypot(q.x-pick.x,q.y-pick.y)<pick.hitR)doPickup();
   }
   function move(e){if(!points.has(e.pointerId))return;const q=pos(e);points.set(e.pointerId,q);if(left.id===e.pointerId)moveJoy(left,q);if(right.id===e.pointerId){moveJoy(right,q);const px=Math.hypot(q.x-right.sx,q.y-right.sy);if(px>=18||performance.now()-right.start>180)right.drag=true}}
-  function moveJoy(j,q){const dx=q.x-j.x,dy=q.y-j.y,d=Math.hypot(dx,dy)||1,rr=Math.min(j.r,d);j.dx=dx/d*rr/j.r;j.dy=dy/d*rr/j.r;j.magnitude=Math.pow(rr/j.r,1.5)}
+  function moveJoy(j,q){const dx=q.x-j.x,dy=q.y-j.y,d=Math.hypot(dx,dy)||1,rr=Math.min(j.r,d);j.dx=dx/d*rr/j.r;j.dy=dy/d*rr/j.r;j.magnitude=Math.pow(rr/j.r,2.0)}
   function angleDelta(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b))}
   function launchSolution(p,mag=left.magnitude){
     let dx=-left.dx,dy=-left.dy;if(Math.hypot(dx,dy)<.01)return null;
     let a=Math.atan2(dy,dx);const step=Math.PI/4;a=Math.round(a/step)*step;dx=Math.cos(a);dy=Math.sin(a);
     if(Math.abs(dy)<Math.sin(Math.PI/12)){dy=-Math.sin(Math.PI/12);dx=Math.sign(dx||1)*Math.cos(Math.PI/12);a=Math.atan2(dy,dx)}
-    const normalized=clamp((mag-.18)/.82,0,1),force=lerp(p.onGround?CFG.launch.groundMin:CFG.launch.airMin,p.onGround?CFG.launch.groundMax:CFG.launch.airMax,normalized),maxRange=65+clamp(mag,0,1)*75;
+    const normalized=clamp((mag-.18)/.82,0,1),force=lerp(p.onGround?CFG.launch.groundMin:CFG.launch.airMin,p.onGround?CFG.launch.groundMax:CFG.launch.airMax,normalized),maxRange=65+clamp(mag,0,1)*95;
     const candidates=platforms.filter(v=>!v.broken).map(v=>{const tx=clamp(p.x,v.x+26,v.x+v.w-26),ty=v.y-p.r,pa=Math.atan2(ty-p.y,tx-p.x),d=Math.hypot(tx-p.x,ty-p.y),diff=Math.abs(angleDelta(pa,a)),t=clamp(Math.max(.38,Math.abs(tx-p.x)/360),.38,.62),launchVx=(tx-p.x)/t,launchVy=(ty-p.y-.5*1080*t*t)/t;return{platform:v,x:tx,y:ty,a:pa,d,diff,t,launchVx,launchVy}}).filter(v=>v.d>32&&v.d<=maxRange&&v.diff<=Math.PI/12&&Math.abs(v.launchVx)<=480&&v.launchVy>=-700&&v.launchVy<=760).sort((a,b)=>a.d-b.d);
     const target=candidates[0]||null;if(target){a=Math.atan2(target.launchVy,target.launchVx);dx=Math.cos(a);dy=Math.sin(a)}
     return{dx,dy,a,force,target,launchVx:target?.launchVx,launchVy:target?.launchVy,safe:!!target};
