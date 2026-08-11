@@ -97,7 +97,7 @@
       if(this.ai&&this.y+this.r>=liquidY-28&&this.aiRescue<=0&&this.fresh>1&&Math.random()<.72){const safe=platforms.filter(p=>!p.broken&&p.y<liquidY-90).sort((a,b)=>Math.hypot(this.x-(a.x+a.w/2),this.y-a.y)-Math.hypot(this.x-(b.x+b.w/2),this.y-b.y))[0];this.vx=clamp(((safe?.x+(safe?.w||0)/2)||W/2)-this.x,-180,180);this.vy=-460;this.aiRescue=4;this.fastFall=false;burst(this.x,this.y,'#8ff4d1',10)}
       if(this.y+this.r>=liquidY)this.fall();
     }
-    fall(){if(this.inv>0||this.respawn>0)return;const fallX=this.x,killer=this.lastHit&&performance.now()-this.lastHitAt<6500?this.lastHit:null;burst(fallX,liquidY,'#ff9a3c',26);shake=12;floatText(fallX,liquidY-15,this.name,'#ffd95c');this.pot++;this.fresh--;this.weapon='pistol';this.ammo=Infinity;clearInput();
+    fall(){if(this.inv>0||this.respawn>0)return;const fallX=this.x,killer=this.lastHit&&performance.now()-this.lastHitAt<6500?this.lastHit:null;burst(fallX,liquidY,'#ff9a3c',26);shake=12;floatText(fallX,liquidY+55,this.name,'#ffd95c');this.pot++;this.fresh--;this.weapon='pistol';this.ammo=Infinity;clearInput();
       if(killer&&killer!==this){killer.kills++;killer.airKill=killer.airKill||!killer.onGround;killer.firstKill=killer.firstKill||!firstKillDone;firstKillDone=true;showKillHighlight(killer,this)}
       if(this.fresh<=0){this.alive=false;this.eliminatedAt=performance.now();this.setState(STATE.DEAD);deathBodies.push({player:this,x:clamp(fallX,70,W-70),y:liquidY+34,vy:70,rank:players.filter(p=>p.alive).length+1,t:0});toast=`${this.name} 已煮熟`;toastT=1.5;}else{this.respawn=2;this.setState(STATE.RESPAWN);this.x=-100;toast=`${this.name} 入锅！剩余 ${this.fresh} 份新鲜度`;toastT=1.4;}
     }
